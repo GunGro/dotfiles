@@ -27,6 +27,34 @@ return {
 		end,
 	},
 
+	-- ─── Local LLM completion: llama.vim ───────────────────────────────────────
+	-- Fill-in-the-middle suggestions from the loopback llama-server that
+	-- `llm-serve` (shell/llm.sh) starts. Loaded only when that server was up
+	-- when nvim started (llm-serve writes $XDG_RUNTIME_DIR/llm-server), so
+	-- nvim without it is unchanged. <Tab> stays with blink.cmp:
+	-- <C-y> takes the suggestion, <M-l> its first line, <M-w> one word,
+	-- <M-f> asks for one now; :LlamaToggle turns it off and on.
+	{
+		"ggml-org/llama.vim",
+		event = "InsertEnter",
+		cond = function()
+			return vim.uv.fs_stat((vim.env.XDG_RUNTIME_DIR or "/tmp") .. "/llm-server") ~= nil
+		end,
+		init = function()
+			local base = "http://127.0.0.1:" .. (vim.env.LLM_PORT or "8080")
+			vim.g.llama_config = {
+				endpoint = base .. "/infill", -- older llama.vim
+				endpoint_fim = base .. "/infill",
+				endpoint_inst = base .. "/v1/chat/completions",
+				show_info = 0,
+				keymap_accept_full = "<C-y>",
+				keymap_accept_line = "<M-l>",
+				keymap_accept_word = "<M-w>",
+				keymap_trigger = "<M-f>",
+			}
+		end,
+	},
+
 	-- ─── Colorscheme: Catppuccin ────────────────────────────────────────────────
 	{
 		"catppuccin/nvim",

@@ -14,3 +14,12 @@ path_prepend "$HOME/.local/bin"
 
 export EDITOR=nvim
 export VISUAL=nvim
+
+# llama.cpp's llama-server, if unpacked (prebuilt) or built from source.
+for _d in "$HOME/opt/llama/build/bin" "$HOME/opt/llama" "$HOME/src/llama.cpp/build/bin"; do
+    if [ -x "$_d/llama-server" ]; then
+        path_prepend "$_d"
+        break
+    fi
+done
+unset _d

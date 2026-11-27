@@ -69,6 +69,10 @@ fi
 if [ "${DOTFILES_GAMEDEV:-0}" = 1 ] && [ -f "$HOME/.config/shell/gamedev.sh" ]; then
     . "$HOME/.config/shell/gamedev.sh"
 fi
+# Local LLM: llama-server for nvim completion and Aider (llm-serve, pair).
+if [ "${DOTFILES_LLM:-0}" = 1 ] && [ -f "$HOME/.config/shell/llm.sh" ]; then
+    . "$HOME/.config/shell/llm.sh"
+fi
 # Personal one-letter shortcuts that are easy to trigger by accident.
 if [ "${DOTFILES_PERSONAL:-0}" = 1 ] && [ -f "$HOME/.config/shell/personal.sh" ]; then
     . "$HOME/.config/shell/personal.sh"

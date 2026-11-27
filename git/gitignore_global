@@ -19,6 +19,10 @@
 \.#*
 .ipynb_checkpoints/
 
+# Aider (chat history, input history, tag cache) #
+#################################################
+.aider*
+
 # Logs and databases #
 ######################
 *.log

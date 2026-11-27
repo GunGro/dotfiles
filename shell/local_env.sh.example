@@ -12,6 +12,11 @@
 # One-letter shortcuts from shell/personal.sh (s = shutdown -h, e = exit).
 # export DOTFILES_PERSONAL=1
 
+# Local LLM (shell/llm.sh): llm-serve/llm-stop/llm-status for a loopback
+# llama-server, `pair` for Aider beside you; nvim gets llama.vim completion
+# while the server is up. Needs llama-server and `uv tool install aider-chat`.
+# export DOTFILES_LLM=1
+
 # Godot binary, if it is not `godot` on PATH.
 # export GODOT="$HOME/.local/bin/godot"
 

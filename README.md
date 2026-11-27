@@ -73,7 +73,7 @@ Back up the prefix with the rest of `/srv/data`; addons live in
 
 | File | Use |
 | --- | --- |
-| `shell/local_env.sh` | switches read first by both shells (created from `local_env.sh.example`): `DOTFILES_CPP=1`, `DOTFILES_GAMEDEV=1`, `DOTFILES_PERSONAL=1`, `GODOT=…` |
+| `shell/local_env.sh` | switches read first by both shells (created from `local_env.sh.example`): `DOTFILES_CPP=1`, `DOTFILES_GAMEDEV=1`, `DOTFILES_LLM=1`, `DOTFILES_PERSONAL=1`, `GODOT=…` |
 | `shell/local.d/*.sh` | anything machine- or project-specific; every file is sourced |
 | `shell/local_{aliases,functions,changes}.sh` | shared by Bash and Zsh |
 | `{bash,zsh}/local_{aliases,functions,changes}.{bash,zsh}` | per shell |
@@ -134,6 +134,24 @@ History: commands are written as they run; duplicates of the previous line and l
 | `aicode "question"` | aichat with the terse `code` role |
 | `aireview file.cpp` | review a file for correctness, style and numerical stability |
 | `cmd 2>&1 \| aiexplain` | explain a command's output and suggest fixes |
+
+### Local LLM (`DOTFILES_LLM=1`)
+
+Everything runs on this machine: one `llama-server` on 127.0.0.1:8080 serves
+nvim completion and Aider. Needs `llama-server` (prebuilt in `~/opt/llama` or
+built in `~/src/llama.cpp`; `shell/env.sh` puts it on PATH) and
+`uv tool install --python 3.12 aider-chat`.
+
+| Command / key | What it does |
+| --- | --- |
+| `llm-serve [coder\|coder7b]` | start the server (tmux window `llm`); `coder` = Qwen3-Coder-30B-A3B for completion and chat, `coder7b` = Qwen2.5-Coder-7B, completion only |
+| `llm-stop` / `llm-status` | stop it (frees the GPU) / up?, model, GPU memory |
+| `pair [files]` | Aider in a tmux split beside you (`PAIR_HERE=1 pair` for this pane) |
+| nvim `<C-y>` / `<M-l>` / `<M-w>` | take the grey suggestion / its first line / one word (`<M-f>` asks now, `:LlamaToggle`) |
+| Aider `/add f` `/drop f` `/ask q` `/undo` `/test` `/lint` | files in the chat, questions without edits, revert the last edit, run checks |
+
+nvim loads llama.vim only if the server was up when nvim started. Aider
+never commits (`aider/aider.conf.yml`); review its diffs like a junior's.
 
 ### CMake
 

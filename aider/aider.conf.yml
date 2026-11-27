@@ -1,0 +1,17 @@
+# Aider against the local llama-server (shell/llm.sh: llm-serve, pair).
+# Linked to ~/.aider.conf.yml by setup.bash. Loopback only: nothing leaves
+# the machine. You drive: pick files with /add, ask with /ask, accept or
+# /undo each edit; git stays yours (no commits from Aider).
+model: openai/qwen3-coder-30b
+openai-api-base: http://127.0.0.1:8080/v1
+openai-api-key: local
+edit-format: diff
+map-tokens: 2048
+auto-commits: false
+dirty-commits: false
+gitignore: false
+auto-lint: true
+auto-test: false
+check-update: false
+analytics-disable: true
+show-model-warnings: false

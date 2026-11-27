@@ -441,6 +441,8 @@ dev_links() {
     link "gdb/gdbinit" "$HOME/.gdbinit"
     link "lldb/lldbinit" "$HOME/.lldbinit"
     link "clangd" "$HOME/.config/clangd"
+    link "aider/aider.conf.yml" "$HOME/.aider.conf.yml"
+    link "aider/model.metadata.json" "$HOME/.aider.model.metadata.json"
 }
 
 gamedev_links() {

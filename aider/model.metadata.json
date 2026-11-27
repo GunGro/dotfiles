@@ -1,0 +1,10 @@
+{
+  "openai/qwen3-coder-30b": {
+    "max_input_tokens": 36864,
+    "max_output_tokens": 4096,
+    "input_cost_per_token": 0,
+    "output_cost_per_token": 0,
+    "litellm_provider": "openai",
+    "mode": "chat"
+  }
+}
