@@ -263,6 +263,8 @@ return {
 					"clangd",
 					"codelldb",
 					"typos-lsp",
+					"basedpyright",
+					"ruff",
 					"stylua",
 					"shfmt",
 					"vtsls",
@@ -370,6 +372,12 @@ return {
 				-- An .editorconfig in a project still wins (shfmt reads it).
 				formatters = {
 					shfmt = { prepend_args = { "-i", "4", "-ci" } },
+					-- the project's pinned ruff, as in the LSP (init.lua)
+					ruff_format = {
+						command = function(_, ctx)
+							return require("venv").bin(ctx.dirname, "ruff") or "ruff"
+						end,
+					},
 				},
 				-- no format_on_save here; the autocmd below handles it
 			})
@@ -382,8 +390,10 @@ return {
 					return
 				end
 
-				-- gitsigns sets this only when the buffer is attached (tracked file in a repo)
-				local tracked = vim.b[bufnr].gitsigns_status_dict ~= nil
+				-- gitsigns sets the dict for untracked files in a repo too, but the
+				-- line counts only when attached (tracked file)
+				local status = vim.b[bufnr].gitsigns_status_dict
+				local tracked = status ~= nil and status.added ~= nil
 				if mode == "full" or not tracked then
 					conform.format(vim.tbl_extend("force", fmt_opts, { bufnr = bufnr }))
 					return

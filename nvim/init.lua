@@ -245,6 +245,51 @@ vim.lsp.config("clangd", {
 })
 vim.lsp.enable("clangd")
 
+-- ─── Python: basedpyright + ruff ────────────────────────────────────────────
+-- basedpyright: completion, navigation, rename, hover. ruff: lint diagnostics
+-- and fixes (formatting on save is conform's, lua/plugins.lua). Both use the
+-- project's .venv (uv), so imports resolve and ruff is the pinned version;
+-- mason's copies are the fallback. A new .venv needs `:lsp restart` (:LspRestart on 0.11).
+
+vim.lsp.config("basedpyright", {
+	cmd = { "basedpyright-langserver", "--stdio" },
+	filetypes = { "python" },
+	root_markers = { "pyrightconfig.json", "pyproject.toml", "setup.py", "requirements.txt", ".git" },
+	before_init = function(_, config)
+		local python = require("venv").bin(config.root_dir, "python")
+		if python then
+			config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+				python = { pythonPath = python },
+			})
+		end
+	end,
+	settings = {
+		basedpyright = {
+			disableOrganizeImports = true, -- ruff's
+			analysis = {
+				-- mypy is the type checker; its default "recommended" mode would
+				-- flood strict-mypy code. A project's [tool.basedpyright] wins.
+				typeCheckingMode = "off",
+				diagnosticMode = "openFilesOnly",
+			},
+		},
+	},
+})
+vim.lsp.enable("basedpyright")
+
+vim.lsp.config("ruff", {
+	cmd = function(dispatchers, config)
+		local ruff = require("venv").bin(config.root_dir, "ruff") or "ruff"
+		return vim.lsp.rpc.start({ ruff, "server" }, dispatchers, { cwd = config.root_dir })
+	end,
+	filetypes = { "python" },
+	root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", ".git" },
+	on_attach = function(client)
+		client.server_capabilities.hoverProvider = false -- K shows types, not noqa codes
+	end,
+})
+vim.lsp.enable("ruff")
+
 -- ─── typos-lsp ──────────────────────────────────────────────────────────────
 
 vim.lsp.config("typos_lsp", {
