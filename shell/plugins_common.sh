@@ -17,16 +17,20 @@ _dot_which() {
 }
 
 # Init scripts (`zoxide init` etc.) cost a fork each per shell start. Cache
-# the output; regenerate when DEP (the binary or theme file) is newer.
+# the output with DEP's mtime (DEP: the binary or theme file) and regenerate
+# when the two differ. "DEP is newer" is not enough: apt and tar keep the build
+# date, so an upgraded binary is often older than the cache.
 # Usage: _dot_cache NAME DEP CMD... && . "$_dot_f"   (sourced at top level,
 # since zsh makes `typeset` inside a function local)
 # Clear with: rm -rf ~/.cache/shell
 _dot_cache() {
     _dot_f="${XDG_CACHE_HOME:-$HOME/.cache}/shell/$1.$_dot_sh"
-    if [ ! -s "$_dot_f" ] || [ "$2" -nt "$_dot_f" ]; then
+    if [ ! -s "$_dot_f" ] || [ "$2" -nt "$_dot_f" ] || [ "$2" -ot "$_dot_f" ]; then
+        _dot_dep=$2
         shift 2
         mkdir -p "${_dot_f%/*}" &&
-            "$@" >"$_dot_f" 2>/dev/null && [ -s "$_dot_f" ] ||
+            "$@" >"$_dot_f" 2>/dev/null && [ -s "$_dot_f" ] &&
+            touch -r "$_dot_dep" "$_dot_f" ||
             { rm -f "$_dot_f"; return 1; }
     fi
 }
@@ -68,10 +72,11 @@ if _dot_which direnv; then
     _dot_cache direnv "$_dot_w" direnv hook "$_dot_sh" && . "$_dot_f"
 fi
 
-# atuin, after fzf so its Ctrl+R binding wins
+# atuin, after fzf so its Ctrl+R binding wins. Up-arrow (and k in normal mode)
+# stay the shell's own per-session history.
 if _dot_which atuin; then
-    _dot_cache atuin "$_dot_w" atuin init "$_dot_sh" && . "$_dot_f"
+    _dot_cache atuin "$_dot_w" atuin init "$_dot_sh" --disable-up-arrow && . "$_dot_f"
 fi
 
-unset _dot_sh _dot_w _dot_f
+unset _dot_sh _dot_w _dot_f _dot_dep
 unset -f _dot_which _dot_cache

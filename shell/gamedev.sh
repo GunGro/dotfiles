@@ -117,8 +117,8 @@ gdsession() {
     local name="${1:-game}" src root
     src="$(gd_src)"
     root="$(gd_root)" || return 1
-    if tmux has-session -t "$name" 2>/dev/null; then
-        tmux attach -t "$name"
+    if tmux has-session -t "=$name" 2>/dev/null; then
+        _dot_tmux_go "$name"
         return
     fi
     tmux new-session -d -s "$name" -c "$src" "nvim; $SHELL"
@@ -126,8 +126,8 @@ gdsession() {
     tmux send-keys -t "$name" "cmwatch" C-m
     tmux split-window -v -t "$name" -c "$root"
     tmux send-keys -t "$name" "gde 2>&1 | tee /tmp/godot-editor.log" C-m
-    tmux select-pane -t "$name:.0"
-    tmux attach -t "$name"
+    tmux select-pane -t "$name:.{left}"
+    _dot_tmux_go "$name"
 }
 
 # ─── Profiling (Godot host process; cxperf/cxheap for any binary) ───────────

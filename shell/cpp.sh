@@ -229,13 +229,18 @@ netem() {
 
 # ─── tmux dev session ────────────────────────────────────────────────────────
 
+# Go to a session from inside or outside tmux (attach refuses to nest).
+_dot_tmux_go() {
+    if [ -n "${TMUX:-}" ]; then tmux switch-client -t "=$1"; else tmux attach -t "=$1"; fi
+}
+
 # nvim (left) | build+test watch (top right) | shell or RUN_CMD (bottom right)
 # Usage: cxsession [name] [run cmd]   e.g. cxsession mb 'build/mantlebound'
 cxsession() {
     local name="${1:-$(basename "$(cpp_src)")}" run="${2:-}" src
     src="$(cpp_src)"
     if tmux has-session -t "=$name" 2>/dev/null; then
-        tmux attach -t "=$name"
+        _dot_tmux_go "$name"
         return
     fi
     tmux new-session -d -s "$name" -c "$src" "nvim; $SHELL"
@@ -243,6 +248,6 @@ cxsession() {
     tmux send-keys -t "$name" "cmwatch" C-m
     tmux split-window -v -t "$name" -c "$src"
     [ -n "$run" ] && tmux send-keys -t "$name" "$run" C-m
-    tmux select-pane -t "$name:.0"
-    tmux attach -t "$name"
+    tmux select-pane -t "$name:.{left}"
+    _dot_tmux_go "$name"
 }

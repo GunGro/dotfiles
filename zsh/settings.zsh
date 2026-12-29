@@ -33,7 +33,7 @@ setopt interactivecomments
 HISTSIZE=1000000
 HISTFILE="$HOME/.zsh_history"
 SAVEHIST=$HISTSIZE
-setopt extended_history     # timestamps + durations
+setopt extended_history     # timestamps (durations: atuin; inc_append_history writes 0)
 setopt inc_append_history  # write each command immediately (implies append)
 setopt hist_ignore_dups    # no consecutive duplicates
 setopt hist_ignore_space   # " cmd" stays out of history (secrets on the command line)

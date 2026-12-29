@@ -127,7 +127,9 @@
 	autocorrect = prompt
 
 [push]
-	default = upstream
+	# Push only to a branch of the same name. With `upstream`, a branch made by
+	# `git checkout -b x origin/main` tracks main, and a bare `git push` hits main.
+	default = simple
 	autoSetupRemote = true
 
 [credential]
